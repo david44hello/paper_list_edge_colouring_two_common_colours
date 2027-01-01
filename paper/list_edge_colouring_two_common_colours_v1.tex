@@ -1,0 +1,577 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The List Edge Colouring Conjecture Holds When Incident Lists Share at Most Two Colours},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[List Edge Colouring With at Most Two Common Colours]{The List Edge Colouring Conjecture Holds When Incident Lists Share at Most Two Colours}
+\author{Dave Goel}
+\subjclass[2020]{Primary 05C15; Secondary 05C70}
+\keywords{list edge colouring, choosability with separation, multigraphs, polynomial independence, Lovett theorem, regular factors}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25862403}{January 1, 2027, 09:10 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/NDVBJ.WGNPQ}{mathpreprints.org/NDVBJ.WGNPQ}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that for every integer $k \ge 4$, every finite loopless multigraph of maximum degree at most $k$ admits a proper edge colouring from fixed edge lists of size at least $k$ whenever any two distinct incident edges (including parallel edges) share at most two listed colours. No ordinary proper $k$-edge colouring is assumed, so the conclusion holds even when the ordinary chromatic index exceeds $k$. In addition, for every positive integer $k \ge 1$, every finite loopless multigraph admitting an ordinary proper $k$-edge colouring---and, at $k=3$, every finite loopless multigraph of maximum degree at most $3$ having a matching covering all degree-$3$ vertices---admits a proper colouring from fixed lists of size at least $k$ under the same pairwise intersection bound of at most two colours. Our proof is algebraic and entirely by hand, expanding a weighted product of vertex determinants over a rational function field and prescribing rows via Lovett's polynomial independence theorem. Two general mechanisms drive the argument: \emph{successive row forcing}, in which varying local interpolation depths force one directed factor at a time using only moments on edges still present, and \emph{rank-one pairing}, which factors residual extra-edge bilinear forms into products of leading polynomial coefficients at odd degrees without requiring a covering matching. Small degrees are resolved using Hall's theorem, Tutte's perfect matching theorem, and variable edge-weight perturbations at $k=4$ and $k=5$ that separate opposing cycle orientations. The pairwise list-intersection restriction is retained throughout; the unrestricted list edge colouring conjecture remains open.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/NDVBJ.WGNPQ}{mathpreprints.org/NDVBJ.WGNPQ} and \href{https://github.com/david44hello/paper_list_edge_colouring_two_common_colours/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2027-01-01, 09:10 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25862403}{doi:10.5281/zenodo.25862403} (latest \href{https://doi.org/10.5281/zenodo.25862402}{25862402}) \textperiodcentered{} \href{https://github.com/david44hello/paper_list_edge_colouring_two_common_colours/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_list_edge_colouring_two_common_colours/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction and main results}\label{sec:intro}
+
+The \emph{list edge colouring conjecture}---formulated independently by Vizing, Gupta, Albertson and Collins, and first published by Bollob\'as and Harris~\cite{bollobas1985}---asserts that for every finite loopless multigraph $G$ admitting an ordinary proper $k$-edge colouring and every assignment of fixed lists $L(e)$ of at least $k$ colours to the edges of $G$, there exists a proper edge colouring selecting a colour from $L(e)$ for each edge $e$. Foundational results include Galvin's theorem~\cite{galvin1995} for bipartite multigraphs, Kahn's asymptotic proof~\cite{kahn1996}, and Fleiner's extension~\cite{Fleiner} of Galvin's stable-matching method to arbitrary $k$-edge-colourable multigraphs whose individual colour supports are bipartite. A closely related direction is \emph{choosability with separation}, introduced by Kratochv\'il, Tuza, and Voigt~\cite{KTV} (see also Kierstead and Lidick\'y~\cite{KL}), which asks for proper list colourings when adjacent elements have bounded list intersection; for line graphs of multigraphs, bounding the overlap of incident edge lists by $2$ corresponds to $(k,2)$-choosability with separation.
+
+In this paper all graphs are finite loopless multigraphs. Parallel edges are distinct and incident. A \emph{list assignment} specifies a fixed finite set $L(e)$ of allowed colours for each edge $e$, and a \emph{proper colouring from the lists} (or \emph{proper list edge colouring}) selects one colour from $L(e)$ for each edge $e$ so that any two distinct incident edges receive distinct colours. The lists \emph{suffice} if such a colouring exists.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a finite loopless multigraph and let $k \ge 1$ be an integer. Give every edge $e$ of $G$ a fixed list $L(e)$ of at least $k$ colours such that
+\[
+ |L(e) \cap L(f)| \le 2
+\]
+for every pair of distinct incident edges $e,f$ (including parallel edges). Then a proper colouring from the lists exists in each of the following cases:
+\begin{enumerate}[label=(\arabic*)]
+\item $k \ge 4$ and $G$ has maximum degree at most $k$;
+\item $G$ admits an ordinary proper $k$-edge colouring (for any $k \ge 1$);
+\item $k = 3$, $G$ has maximum degree at most $3$, and $G$ has a matching covering every vertex of degree $3$.
+\end{enumerate}
+\end{theorem}
+
+Part~(1) is the central result: from $k=4$ onward, no ordinary $k$-edge colouring and no covering matching are needed at all, so the lists suffice even when the ordinary chromatic index of $G$ exceeds $k$. For example, at $k=4$ a triangle with two parallel edges on each pair of vertices has maximum degree $4$ and ordinary chromatic index $6$, yet any assignment of $4$-lists with pairwise incident intersections of size at most $2$ admits a proper list colouring. For $k=2$, ordinary $2$-edge-colourability is retained (as an odd cycle with identical lists of size $2$ is not list-colourable), and for $k=3$ we make no maximum-degree-only claim without either ordinary $3$-edge-colourability or a matching covering the degree-$3$ vertices. The pairwise intersection hypothesis $|L(e) \cap L(f)| \le 2$ is retained throughout, and the unrestricted list edge colouring conjecture remains open.
+
+\paragraph{Relation to our earlier work.}
+Part~I of our companion paper~\cite{prior} established the $k=3$ case of distinct incident $3$-lists for ordinarily $3$-edge-colourable multigraphs and for bridgeless cubic multigraphs, together with a general-$k$ union condition requiring $\bigl|L(e) \cap \bigcup_{f \in J} L(f)\bigr| \le |J|+1$ for every set $J$ of $1 \le |J| \le k-2$ other edges at an endpoint of $e$. The present paper uses a completely different algebraic determinant method (requiring no result from~\cite{prior}), replaces that multi-edge union hypothesis by the purely pairwise bound $|L(e) \cap L(f)| \le 2$ for every $k \ge 1$, and eliminates ordinary colourability altogether for all $k \ge 4$. Even on a three-edge star at $k \ge 4$, one edge may share two disjoint pairs of colours with the other two edges while using fresh colours elsewhere; its intersection with their union has size $4$, violating the union condition of~\cite{prior} while satisfying Theorem~\ref{thm:main}.
+
+\paragraph{An elementary bound for large lists.}
+To put the small-$k$ cases ($4 \le k \le 14$) in perspective, we record a short elementary counting bound showing that for $k \ge 15$ the maximum-degree statement of Theorem~\ref{thm:main}(1) already follows directly (we make no priority claim for this large-$k$ range). More generally, let $k \ge 1$, let $G$ have maximum degree at most $k$, and suppose incident lists of size $k$ share at most $s$ colours, with $k^2 \ge 8s(k-1)$. Write $Z(H)$ for the number of proper list edge colourings of a subgraph $H$ with the inherited lists. We claim that
+\[
+ Z(H) \ge (k/2)\, Z(H - e)
+\]
+for every edge $e$ of $H$. Induct on $|E(H)|$, starting from the empty graph with $Z = 1$. Among the $k Z(H-e)$ extensions of proper colourings of $H-e$ to $e$, conflicts with a particular edge $f$ incident with $e$ account for at most $s Z(H - e - f)$ choices, because $e$ and $f$ must receive the same common colour. By the induction hypothesis this is at most $(2s/k) Z(H-e)$. There are at most $2(k-1)$ edges $f$ incident with $e$ (counting each parallel neighbour once). Subtracting gives
+\[
+ Z(H) \ge \left(k - \frac{4s(k-1)}{k}\right) Z(H-e) \ge \frac{k}{2}\, Z(H-e),
+\]
+and hence $Z(H) \ge (k/2)^{|E(H)|} > 0$. Setting $s=2$ yields $k^2 \ge 16(k-1)$, which holds for every $k \ge 15$. The real difficulty of Theorem~\ref{thm:main} therefore lies in establishing a uniform conclusion across all small degrees down to $k=4$.
+
+\paragraph{Regular reduction.}
+To prove Theorem~\ref{thm:main}, trim every list $L(e)$ to size $k$; pairwise intersections stay at most $2$. Take a disjoint copy of $G$ and join each vertex $v$ to its twin $v'$ by $k - \deg_G(v)$ new parallel edges, assigning these new edges pairwise disjoint fresh lists of size $k$ (disjoint from all original lists and from one another). The resulting multigraph is $k$-regular and preserves $|L(e) \cap L(f)| \le 2$. If $G$ is given with an ordinary proper $k$-edge colouring, copy that colouring to the twin and colour the new edges between $v$ and $v'$ with the $k - \deg_G(v)$ colours missing at $v$. If $G$ is given with a matching $M$ covering all vertices of degree $k$ (as in Part~(3) at $k=3$, or for odd $k$ with a covering matching), take $M$ on both copies; every unmatched vertex $v$ has $\deg_G(v) < k$, so at least one new edge already joins $v$ to its twin $v'$, and adding one such existing new edge per unmatched twin pair produces a perfect matching of the $k$-regular graph. A proper list colouring of the $k$-regular graph restricts to one of $G$.
+
+A \emph{cycle factor} of a graph is a spanning $2$-regular subgraph (allowing $2$-cycles formed by pairs of parallel edges). Every even-regular multigraph decomposes into directed cycle factors: orient Euler tours on each component, split each vertex into an outgoing copy and an incoming copy to obtain a regular bipartite multigraph, and extract successive perfect matchings by Hall's theorem~\cite{Hall} (counting edges from any subset on one side to its neighbours); identifying the two copies of each vertex yields directed cycle factors. For an ordinarily $k$-edge-colourable $k$-regular graph, pairing its $k$ perfect matchings produces even cycles in each pair (plus one leftover perfect matching when $k$ is odd).
+
+\section{Idea of the proof}\label{sec:idea}
+
+Assign independent indeterminates $z_c$ to the colours and work over the rational function field $\mathbb{Q}(\{z_c\})$. On each edge $e$ attach the Lagrange interpolation weights
+\[
+ b_e(c) = \prod_{a \in L(e) \setminus \{c\}} (z_c - z_a)^{-1} \qquad (c \in L(e)),
+\]
+whose moments $\sum_{c \in L(e)} b_e(c) z_c^q$ vanish for $0 \le q < k-1$ and equal $1$ for $q = k-1$. At each vertex $v$, associate to each colour $c$ a length-$k$ column of row values $(f_{v,1}(c),\dots,f_{v,k}(c))$ and sum over all list selections the product of the vertex determinants times the edge weights. If this sum is nonzero, some selection must be proper, because a repeated colour at a vertex produces two identical columns.
+
+Expanding the vertex determinants converts the sum into a signed sum over bijections $\pi_v$ assigning local ranks $1,\dots,k$ to the incidences at each vertex $v$, with edge factors $H_e(i,j) = \sum_{c\in L(e)} b_e(c) f_{u,i}(c) f_{v,j}(c)$. Using plain powers $f_{v,i}(c) = z_c^{i-1}$ forces $i+j = k+1$ on every edge, leaving opposite signs free to cancel. Instead, we keep the \emph{low rows} $1,\dots,\lfloor k/2\rfloor$ (and the middle row when $k$ is odd and a matching is reserved) at ordinary powers $z_c^{i-1}$, and modify the \emph{high rows} locally at each vertex. Prescribing the linear forms $B_{e,i}(f) = \sum_{c \in L(e)} b_e(c) z_c^{i-1} f(c)$ for $1 \le i \le D(e)$ up to a chosen integer depth $D(e)$ at each incident edge $e$ reduces, via a fractional-linear shift $\xi + 1/X$, to Lovett's polynomial independence theorem~\cite[Theorem 1.7]{lovett} (Lemma~\ref{lem:local}). The pairwise intersection bound $|L(e)\cap L(f)|\le 2$ supplies a strong lower bound on the union size of any $j$ local lists via the quadratic multiplicity count $\sum_c (m_c-2)(m_c-3) \ge 0$, ensuring the union criterion~\eqref{eq:union} at the chosen depths wherever the estimate suffices (Lemma~\ref{lem:union-estimate}; special small-$k$ cases use additional local arguments).
+
+Two reusable mechanisms turn this local interpolation freedom into nonvanishing of the global sum:
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+\item \emph{Successive row forcing} (Section~\ref{sec:forcing}). We introduce this as \emph{successive row forcing}: decompose the graph (or the graph remaining after deleting the reserved matching) into ordered directed cycle factors $F_1,\dots,F_s$, and give edges of $F_i$ smaller interpolation depth $i$ than later edges. In the full prescription of Section~\ref{sec:forcing}, low row $1$ cannot meet any low or middle row and is annihilated by high rows on all non-prescribed incidences, so the $|V|$ copies of low row $1$ force all of $F_1$ with its prescribed orientation and exhaust high row $k$. Once $F_1,\dots,F_{i-1}$ are forced, those edges and their ranks are gone, so low row $i$ forces $F_i$ using only moments on the remaining edges. Giving earlier factors lower depths sharply lowers the number of local constraints at every vertex, allowing the union bound to settle even $k \ge 8$ and odd $k \ge 7$ (with a covering matching) directly, $k=6$ via Hall-distinguished vertices, and $k=3,5$ (with a covering matching) via a tree contraction on the cubic remainder. At $k=4$ (Section~\ref{sec:four}), we perturb edge weights by $a_g(c) = b_g(c)(1 + t z_c)$ on bad departures at special vertices so that the two orientations of each odd cycle of $F_2$ differ in weight and the final sum is a signed power of $2$; here a modified arrival at a nonspecial vertex can give weight $t$ against row $3$, so the orientation of each $F_1$ cycle is forced instead by selecting one chosen nonspecial vertex per cycle whose arrival is unmodified.
+\item \emph{Rank-one pairing} (Section~\ref{sec:odd-framework}). For odd $k = 2h+1 \ge 5$ without assuming an ordinary proper $k$-edge colouring or a covering matching, we cannot set aside a perfect matching. Instead we partition the edges into $h$ directed stages of indegree $1$ (marking one vertex per directed cycle in the basic arrangement, explicitly excepting unmarked second-stage cycles at $k=5$) and a residual set of \emph{extra edges}. First, in the basic arrangement, successive row forcing fixes all $h$ directed stages sequentially (at $k=5$, unmarked second-stage cycles remain free to reverse). Then, on every residual extra edge, all remaining high rows at both endpoints vanish on the first $h$ moments $1,z,\dots,z^{h-1}$; on a list of size $2h+1$, this kernel consists precisely of evaluations of polynomials of degree at most $h$. Consequently, the bilinear form on an extra edge factors as the product of the two degree-$h$ leading coefficients---we call this \emph{rank-one pairing}---so prescribing unit leading coefficients on designated extra incidences forces every extra edge independently of successive row forcing.
+\end{enumerate}
+
+For odd $k \ge 11$, adding a temporary perfect matching and decomposing into $h+1$ cycle factors yields the required stages directly (with a prefix-sum depth reduction at $k=11$; Section~\ref{sec:largeodd}). For $k \in \{5,7,9\}$, Tutte's perfect matching theorem~\cite{Tutte} applied to the underlying simple graph exposes one vertex $q$ in each unmatched factor-critical component of a maximal Tutte barrier $S$; after orienting the complement of the resulting matching $P$, setting aside one internal incoming edge at each exposed vertex $q$ with $h+1$ arrivals produces an independent set $T$ of tails incident with two extra edges (distinct from the exposed vertices $q$, and lying in distinct components of $G - S$; Section~\ref{sec:smallodd}). This settles $k=9$ directly, and redistributing the first two stages via Hall-chosen \emph{donors} settles $k=7$ (Section~\ref{sec:nine-seven}). At $k=5$, tight vertices of union size $10$ can prevent marking every second-stage cycle; replacing each first-stage edge weight $b_U$ by a three-parameter polynomial weight $a_U = b_U(\alpha_U + \beta_U z + \gamma_U z^2)$ makes the ratio of the two local $8\times 8$ determinants at a tight vertex nonconstant in variables appearing nowhere else on its unmarked cycle, preventing cancellation and completing the proof (Section~\ref{sec:five}).
+
+\section{Vertex determinants and local interpolation}\label{sec:det}
+
+Work in the $k$-regular multigraph produced by the regular reduction of Section~\ref{sec:intro}. Use independent indeterminates $z_c$ for the colours and work over the field of rational functions over $\mathbb{Q}$ in these indeterminates (adjoining additional independent indeterminates at $k=4$ and $k=5$ when specified). Put
+\[
+ b_e(c) = \prod_{a \in L(e) \setminus \{c\}} (z_c - z_a)^{-1}
+ \qquad (c \in L(e)),
+\]
+and set $b_e(c) = 0$ for $c \notin L(e)$. By taking the leading coefficient in Lagrange interpolation of $X^q$ on the $k$ points of a list $L(e)$, we have
+\begin{equation}\label{eq:moments}
+ \sum_{c \in L(e)} b_e(c) z_c^q =
+ \begin{cases}
+  0 & 0 \le q < k-1,\\
+  1 & q = k-1.
+ \end{cases}
+\end{equation}
+
+Fix an order of incidences at each vertex. At vertex $v$ assign to each colour $c$ a column with entries $f_{v,i}(c)$, $1 \le i \le k$. For any selection of listed colours multiply the vertex determinants of the corresponding columns and the scalar weights $b_e(c)$ (or modified edge weights where specified) of the choices, and sum over all selections. A nonzero sum proves that the lists suffice, since a repeated colour at a vertex gives two identical columns and hence determinant zero.
+
+Expanding the determinants first, the sum equals
+\begin{equation}\label{eq:expansion}
+ \sum_{\pi} \left(\prod_v \operatorname{sgn}(\pi_v)\right)
+ \prod_{e = uv} H_e(\pi_u(e), \pi_v(e)), \qquad
+ H_e(i,j) = \sum_{c \in L(e)} b_e(c) f_{u,i}(c) f_{v,j}(c),
+\end{equation}
+with the modified edge weight in place of $b_e$ wherever changed. Here $\pi_v$ bijects the incidences at $v$ to the ranks $1,\dots,k$, and its sign uses the fixed incidence order at $v$. In the basic choice $f_{v,i}(c) = z_c^{i-1}$, a nonzero factor needs $i+j \ge k+1$ by \eqref{eq:moments}. As the total of ranks over all edges is $(k+1)|E|$, equality $i+j = k+1$ would hold everywhere and the signs could cancel. We will change the high rows to control which edges receive them.
+
+\subsection{Local interpolation}
+
+For one vertex let $n$ be the number of colours in the union of its incident lists. Assign integer depths $0 \le D(e) \le k$ to its incident edges (the depths may differ at the two endpoints of an edge). For a row vector $f$ indexed by this local colour union, consider the linear forms
+\[
+ B_{e,i}(f) = \sum_{c \in L(e)} b_e(c) z_c^{i-1} f(c),
+ \qquad 1 \le i \le D(e).
+\]
+These are precisely the edge factors against unchanged rows $i$.
+
+\begin{lemma}\label{lem:local}
+All these values $B_{e,i}(f)$ ($1 \le i \le D(e)$) can be prescribed independently if, for each nonempty subfamily $J$ of the positive-depth lists at the vertex,
+\begin{equation}\label{eq:union}
+ \left|\bigcup_{e \in J} L(e)\right|
+ \ge k + \sum_{e \in J} D(e) - \max_{e \in J} D(e).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Ignore zero depths. If no forms remain there is nothing to prove. Scale each colour column $c$ of the matrix of forms by $\prod_{a \ne c}(z_c - z_a)$ over the whole local union. The scaled rows are evaluations at all $n$ points $z_c$ of the polynomials
+\[
+ X^{i-1} \prod_{a \notin L(e)} (X - z_a), \qquad 1 \le i \le D(e),
+\]
+using only local colours. Their degrees are strictly below $p = n - k + d$, where $d = \max_e D(e) \le k$, so evaluation at the $n$ distinct points is injective since $p \le n$.
+
+We apply Lovett's polynomial independence theorem~\cite[Definitions~1.4 and~1.6, Theorem~1.7]{lovett}. For each positive-depth edge $e$ take the indicator vector of the complement of $L(e)$ in the local union, followed by one extra coordinate $d - D(e)$. Its coordinate sum is $(n - k) + (d - D(e)) = p - D(e)$, and only the last coordinate can exceed $1$. For any nonempty subfamily $J$, the sum of the coordinatewise minimum of these vectors is $n - \bigl|\bigcup_{e \in J} L(e)\bigr| + d - \max_{e \in J} D(e)$. Adding $\sum_{e \in J} D(e)$ gives at most $p$ by~\eqref{eq:union}. Thus Lovett's condition $V^*(p)$ holds.
+
+We can work in characteristic zero here: before any substitution, the coefficient matrix of Lovett's family in the monomial basis has entries that are polynomials over $\mathbb{Z}$ in the root variables. Applying the theorem over a prime field gives a full row minor that is nonzero modulo that prime; that minor is therefore nonzero over the rational function field of characteristic zero.
+
+For clarity about the extra coordinate, take an independent indeterminate $\xi$ for it and use the points $\xi + 1/z_a$ for the other coordinates. These points together with $\xi$ are algebraically independent by the inverse substitution. Lovett's theorem gives independence of the spaces of polynomials of degree below $p$ vanishing at the specified points with at least the specified multiplicities, meaning their sum is direct; indeed, his family gives a basis of each space and is linearly independent in total. Apply the invertible linear transformation $P(Y) \mapsto X^{p-1} P(\xi + 1/X)$. It turns the multiplicity $d - D(e)$ at $\xi$ into a degree bound strictly below $p - (d - D(e)) = n - k + D(e)$, and sends the other roots $\xi + 1/z_a$ to the roots $z_a$ outside $L(e)$. The displayed polynomials form a basis of each resulting space. Their linear independence over the enlarged field implies independence over the original field $\mathbb{Q}(\{z_c\})$.
+\end{proof}
+
+\section{The union estimate}\label{sec:union-estimate}
+
+\begin{lemma}\label{lem:union-estimate}
+Let $k \ge 4$ and $d = \lfloor (k-1)/2 \rfloor$. At a vertex take $k$ lists of size $k$, any two sharing at most two colours. Assign integer depths $D(e)$ to the lists, using two copies of each of $1,\dots,d-1$ and giving all remaining lists depth $d$. For $k=5$, lower the depth of any one of the three depth-$2$ lists to $1$. Then every nonempty subfamily $J$ satisfies~\eqref{eq:union}:
+\[
+ \left|\bigcup_{e \in J} L(e)\right|
+ \ge k + \sum_{e \in J} D(e) - \max_{e \in J} D(e).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $j = |J|$, let $u = \bigl|\bigcup_{e \in J} L(e)\bigr|$, and arrange the depths in $J$ in decreasing order $D_1 \ge \dots \ge D_j$. The case $j = 1$ is immediate. For $j = 2$ use $u \ge 2k - 2 \ge k + d$.
+
+For each colour $c$ in the union let $m_c$ be the number of lists in $J$ containing $c$. Summing $(m_c - 2)(m_c - 3) \ge 0$ over all colours $c$ in the union gives
+\[
+ 6u \ge 4kj - \sum_c m_c(m_c - 1) \ge 4kj - 2j(j - 1),
+\]
+where the last inequality counts ordered pairs of distinct lists in $J$ containing the same colour. Thus
+\begin{equation}\label{eq:mult-bound}
+ u \ge \frac{j(2k + 1 - j)}{3}.
+\end{equation}
+For $k = 4$ this gives $u \ge 6, 7$ for $j = 3, 4$ respectively by integrality, as needed since all depths are $1$.
+
+Suppose $k \ge 5$. Reading the full depth sequence from its largest end gives $D_i \le \lfloor (k + 2 - i)/2 \rfloor$. Consequently,
+\[
+ \sum_{i=2}^j D_i \le \frac{(j - 1)(2k + 1 - j)}{4}.
+\]
+Indeed, the sum before rounding down is $(j - 1)(2k + 2 - j)/4$. For odd $k$ the terms with even $i$ lose $1/2$ each, saving at least $(j - 1)/4$. For even $k$ the odd indices save at least $(j - 2)/4$, and at $i = 2$ we save a further unit since $d = k/2 - 1$.
+
+For $j = 3$ inclusion--exclusion gives $u \ge 3k - 6 \ge 2k - 1$, which suffices. For $j \ge 4$ compare the bounds by writing
+\[
+ \frac{j(2k + 1 - j)}{3} - k - \frac{(j - 1)(2k + 1 - j)}{4}
+ = \frac{(2j - 6)k - (j + 3)(j - 1)}{12}.
+\]
+For $j = 4$ the numerator is at least $-11$, and for $j = 5$, $k \ge 6$ it is at least $-8$. For $j \ge 6$ it is at least $j^2 - 8j + 3 \ge -9$ since $k \ge j$. Thus in each case $u > k + \sum_{i=2}^j D_i - 1$, which proves the claim by integrality. Finally, for $j = k = 5$ the multiplicity bound~\eqref{eq:mult-bound} gives $u \ge 10$ and the depths are $(2,2,1,1,1)$, so $k + \sum_{i=2}^5 D_i = 5 + 5 = 10$, as required.
+\end{proof}
+
+\paragraph{An extra stage for even $k \ge 8$.}
+For even $k \ge 8$ we may use two copies of each integer depth $1,\dots,k/2$ in~\eqref{eq:union}. Indeed, for $j = 2$ we still have $2k - 2 \ge k + k/2$. For $j = 3$ we need at most $2k - 1$, covered by $3k - 6$. For $j \ge 4$ the bound on the sum of all but the largest depth increases from $(j-1)(2k+1-j)/4$ by at most $1/4$, by the same rounding without the extra unit at $i = 2$. The difference numerator $(2j - 6)k - (j + 3)(j - 1)$ is concave in $j$, with values $2k - 21$ at $j = 4$ and $k^2 - 8k + 3$ at $j = k$, both at least $-5$. Even after subtracting $1/4$ from the difference it remains strictly greater than $-1$, as required by integrality.
+
+\section{Successive row forcing, even degrees, and covering matchings}\label{sec:forcing}
+
+In this section we prove Parts~(2) and~(3) of Theorem~\ref{thm:main}, together with the even-$k$ case of Part~(1) (and the odd-$k$ case whenever a covering matching is present). Call rows $i$ and $k + 1 - i$ the \emph{low} and \emph{high} of stage $i$, for $1 \le i \le \lfloor k/2 \rfloor$. Leave every low row and the middle row, when present, at its original power $z_c^{i-1}$. For each high row individually we may specify its weights against the opposite lows $i \le D(e)$ by Lemma~\ref{lem:local}. The same local depths work for all high rows at a given vertex, and rows left at their original powers obey~\eqref{eq:moments}.
+
+\subsection{Prescribing whole stages (successive row forcing)}
+
+A prescribed stage $i$ has a specified directed cycle factor $F_i$. Prescribe stages $1,\dots,s$ on edge-disjoint directed cycle factors. Suppose each incidence of $F_i$ has integer depth at least $i$ and every incidence on the remainder has depth at least $s$. For each $i \le s$ and each edge outside $F_1,\dots,F_{i-1}$, prescribe the following weights at each vertex against low $i$: the high of stage $i$ has weight $1$ on the departure of $F_i$ and $0$ elsewhere, while highs of later stages have weight $0$. (The latter zeros already hold automatically for any row retaining its original power.) For modified rows, set all unneeded values in the available depth ranges arbitrarily.
+
+In any nonzero term of~\eqref{eq:expansion}, low $1$ can only meet the high of stage $1$ on a prescribed departure of $F_1$, since it cannot meet any low or middle row by~\eqref{eq:moments}. There are as many copies of low $1$ as edges of $F_1$ (one per vertex), and these copies must use different edges. Thus they force the entire factor $F_1$ with the prescribed orientation and exhaust the first high row as well. Inductively, once $F_1,\dots,F_{i-1}$ and their ranks are fixed, no test against low $i$ is needed on those earlier edges, and low $i$ forces the entire factor $F_i$ using only moments on edges still present. This successive row forcing explains why earlier factors need smaller depths in Lemma~\ref{lem:union-estimate}.
+
+On the remaining edges only the middle range of ranks is available. The permutation signs from incorporating the fixed incidences are constant over assignments of the remaining ranks, using their induced orders. If all remaining rows are ordinary powers, each remaining edge rank sum is forced to be $k+1$ by~\eqref{eq:moments} and the total rank sum. This applies also when the remainder is empty.
+
+\subsection{Applying the prescription}
+
+For even $k \ge 8$, decompose the $k$-regular graph into $k/2$ directed cycle factors, take the extra stage proved at the end of Section~\ref{sec:union-estimate}, and prescribe all $k/2$ cycle factors. There is a unique contributing term in~\eqref{eq:expansion}, of weight $1$ before signs.
+
+For odd $k \ge 7$ with a perfect matching (from an ordinary $k$-edge colouring or a covering matching), set aside the perfect matching, decompose the complementary even-regular graph into $(k-1)/2$ directed cycle factors, and prescribe all $(k-1)/2$ cycle factors using Lemma~\ref{lem:union-estimate}, giving the matching edges the last depth $(k-1)/2$ as well. Only the middle rank $(k+1)/2$ remains on the matching, again yielding a unique contributing term of weight $1$ before signs.
+
+For $k = 2$, the ordinary proper $2$-edge colouring decomposes the graph into even cycles. With the original powers $1, z_c$, each cycle has just two contributing orientations since ranks $1$ and $2$ must be opposite on every edge. Reversing an even cycle swaps the two rows at every vertex of that cycle, multiplying the sign by $(-1)^{|C|} = +1$. Thus all $2^{\text{\#cycles}}$ terms carry the same sign and the sum is nonzero. The case $k = 1$ is immediate.
+
+For $k = 5$ with a perfect matching, reserve that matching and decompose the remaining $4$-regular graph into two directed cycle factors. Prescribe the first factor using depth $1$ on its edges. On the cubic remainder use depth $2$, except that at each vertex one of the three incidences is lowered to depth $1$, as permitted by Lemma~\ref{lem:union-estimate}. Row $4$ thus has zero weight against low $1$ everywhere, and we may prescribe its weights $w(v,e)$ against low $2$ on any two of the three remaining incidences at $v$; alternatively we may leave row $4$ at its ordinary power $z_c^3$, giving all three weights equal to $1$. On the cubic remainder every rank sum is forced to be $6$ in a contributing term, because rank $2$ cannot meet $2$ or $3$ by~\eqref{eq:moments} and therefore uses up all copies of rank $4$.
+
+For $k = 3$ (under either Part~(2) or Part~(3)), the cubic remainder is the whole $3$-regular graph, decomposing into a perfect matching $M$ and a complementary cycle factor $F$ (whose cycles may be odd under Part~(3)). We may use integer depth $1$ on any two incidences per vertex and $0$ on the third, since two distinct $3$-lists have union of size at least $4$, satisfying~\eqref{eq:union}. The same reasoning gives identical freedom for the high weights against rank $1$, and forces rank sums of $4$ on every edge.
+
+\subsection{One free weight in the cubic remainder}
+
+For $k \in \{3,5\}$, let $H$ be the cubic remainder, the edge-disjoint union of a cycle factor $F$ and a perfect matching $M$ (with parallel edges treated as distinct). The remaining ranks are the low $(k-1)/2$, the middle $(k+1)/2$, and the high $(k+3)/2$. At sum $k+1$, each high is opposite a low and the middle is opposite itself. Thus the edges carrying a high form a directed cycle factor of $H$, oriented from high to low. Up to the permutation signs, its weight is the product of $w(v,e)$ over the departures $e$ at $v$.
+
+We show that the signed sum is nonzero if at each vertex we may either prescribe any two of the three weights (leaving the third arbitrary) or leave all three equal to $1$, with success independent of the unspecified values. Work in each connected component of $H$ separately. Orient each cycle of $F$ and prescribe weight $1$ for the forward departure. At an ordinary vertex prescribe $0$ for the edge of $M$, leaving the reverse departure unspecified. At one distinguished vertex on each cycle, instead prescribe $0$ for the reverse departure, leaving the edge of $M$ unspecified.
+
+Suppose first that the component contains at least two cycles of $F$. Contract each cycle of $F$ to a single node and take a spanning tree of the resulting multigraph. Choose an edge $e_*$ of this tree. At each of its two endpoints, use the vertex incident with $e_*$ as the distinguished vertex of the corresponding cycle. At every other cycle, use the vertex incident with the first tree edge on the unique path toward $e_*$. In any term of nonzero weight, the directed edges used from $M$ have equal indegree and outdegree at each contracted cycle, because the full directed cycle factor is balanced there. Hence if any edge of $M$ is used, the used edges of $M$ contain a directed circuit. Since every allowed departure from $M$ points along the tree toward $e_*$, such a circuit would have to traverse $e_*$ in both directions, which is impossible. Thus only $F$ is used, and its prescribed orientation is forced by the distinguished vertices, giving a unique contributing term of weight $1$ before signs.
+
+Suppose next that the component has just one cycle of $F$ and some edge $m \in M$ is not parallel to any edge of $F$. Choose one endpoint of $m$ as the distinguished vertex of the cycle. A nonzero term using an edge of $M$ could insert only that single edge $m$; to preserve all degrees, the single deleted edge of $F$ would have to be parallel to $m$, contradicting the choice of $m$. Again only the prescribed orientation of $F$ contributes.
+
+Finally, suppose the component has a single cycle of $F$ and every edge of $M$ is parallel to an edge of $F$. Because $M$ is a perfect matching, the cycle has even order (and is therefore bipartite). Leave all weights equal to $1$ on this component. Replace each rank $i$ on one side of the bipartition by $k + 1 - i$; this multiplies all permutation signs by the same constant factor and turns the contributing rank assignments into ordinary proper $3$-edge colourings of the component. For two vertices, there are three parallel edges. Otherwise the cycle alternates single edges and doubled edges: all single edges must receive the same colour, because the two colours used on a doubled edge leave the same third colour at both endpoints. Consequently all proper $3$-edge colourings are related by a global permutation of the three colours and swaps within doubled-edge bundles. The global permutation acts at an even number of vertices and each swap acts at two vertices, so the product of signs is constant across all colourings. At least one colouring exists, proving nonvanishing in the final case as well. This completes the proof of Theorem~\ref{thm:main} for $k \in \{1,2,3\}$, for odd $k \ge 5$ with a covering matching, and for even $k \ge 8$.
+
+\subsection{Six colours}
+
+Let $k = 6$ and decompose the $6$-regular graph into three directed cycle factors $F_1, F_2, F_3$, allowing odd cycles. Among the cycles of $F_2$ and $F_3$ together, choose one distinguished vertex per cycle, all distinct. This is possible by Hall's theorem~\cite{Hall}: any $s$ cycles use at least $2s$ vertex incidences, and each vertex belongs to at most two cycles (one in $F_2$ and one in $F_3$).
+
+Assign local integer depths $D(e)$ at each vertex as follows (they may differ at the two ends of an edge): at a vertex that is not a distinguished vertex of $F_3$, use depth $1$ on $F_1$ and $2$ elsewhere; at a distinguished vertex of $F_3$ (which is never distinguished on $F_2$), use depth $1$ on $F_1$, depth $1$ on the arrival of $F_2$, depth $2$ on the departure of $F_2$, and depth $3$ on both edges of $F_3$.
+
+Both patterns satisfy~\eqref{eq:union}. In decreasing order they are
+\[
+ (2,2,2,2,1,1) \qquad\text{and}\qquad (3,3,2,1,1,1).
+\]
+For subfamilies of sizes $j = 1,\dots,6$, the largest required union sizes over both patterns are respectively $6, 9, 11, 12, 13, 14$. A single list has size $6$, two lists have union at least $10$, three lists have union at least $12$ by inclusion--exclusion, and for $j = 4,5,6$ the multiplicity bound $\lceil j(13-j)/3 \rceil$ from~\eqref{eq:mult-bound} gives $12, 14, 14$, meeting every bound.
+
+Keep rows $1, 2, 3$ at their ordinary powers, and keep row $4$ at its ordinary power except at distinguished vertices of $F_3$. Prescribe the high rows against the indicated lows at each vertex as follows (in each instruction the high row is at that vertex and the low is at the opposite end of the edge):
+\begin{itemize}[leftmargin=1.5em]
+\item Against low $1$, give row $6$ weight $1$ on the prescribed departure of $F_1$ and $0$ on every other incidence, and give rows $4$ and $5$ weight $0$.
+\item Against low $2$, wherever $D(e) \ge 2$, give row $5$ weight $1$ on the prescribed departure of $F_2$ and $0$ elsewhere, and give row $4$ weight $0$.
+\item At each distinguished vertex of $F_3$, give row $4$ against low $3$ weight $1$ on the prescribed departure of $F_3$ and $0$ on its arrival.
+\end{itemize}
+The stated zeros for an unchanged row $4$ already hold by~\eqref{eq:moments}. Unneeded entries within the prescribed ranges of modified rows may be set to $0$.
+
+In any nonzero term of~\eqref{eq:expansion}, all copies of low $1$ force the prescribed copies of row $6$ and hence all of $F_1$. Each copy of low $2$ must then lie on $F_2$, since on $F_3$ every available partner gives $0$ and two low rows cannot meet. As there are as many copies of low $2$ as edges of $F_2$, each edge of $F_2$ receives exactly one, orienting every cycle of $F_2$ consistently toward its low ends. At each cycle's distinguished vertex, the reverse departure gives $0$ with both remaining high rows, forcing the prescribed orientation of $F_2$. Every departure of $F_2$ must then use row $5$, since row $4$ gives weight $0$ there; in particular, the omitted tests on reverse departures of $F_2$ at distinguished vertices of $F_3$ are never needed.
+
+Only rows $3$ and $4$ remain on $F_3$. Again each edge of $F_3$ receives one low, and each distinguished vertex forces the prescribed orientation of its cycle in $F_3$. At every non-distinguished vertex the ordinary powers give weight $1$. The unique contributing term therefore has weight $1$ before signs, proving Theorem~\ref{thm:main} for $k = 6$.
+
+\subsection{Four colours}\label{sec:four}
+
+Suppose $k = 4$ with only the maximum-degree hypothesis. Decompose the $4$-regular graph into two cycle factors $F_1$ and $F_2$, allowing odd cycles in both. We will force an orientation of $F_1$, while on every odd cycle of $F_2$ we will arrange for the two orientations to have different weights so that opposite signs do not cancel.
+
+\paragraph{Choosing the vertices.}
+Choose one \emph{special vertex} on each odd cycle of $F_2$, with at most $\lfloor \ell/2 \rfloor$ special vertices on any cycle of length $\ell$ of $F_1$. To see that such a choice exists, give each cycle of length $\ell$ of $F_1$ a total of $\lfloor \ell/2 \rfloor$ copies, each adjacent in a bipartite graph to every odd cycle of $F_2$ it meets. Any $s$ odd cycles of $F_2$ occupy at least $3s$ vertices, so the cycles of $F_1$ meeting them supply at least $s$ copies because $\lfloor \ell/2 \rfloor \ge \ell/3$ for every integer $\ell \ge 2$. By Hall's theorem~\cite{Hall}, choose a vertex in each assigned intersection.
+
+At a special vertex, write $e, f$ for its two $F_2$ edges. Call a possible departure $g$ in $F_1$ \emph{bad} if $|L(e) \cup L(f) \cup L(g)| = 6$. This is the smallest possible union size for three $4$-lists with pairwise intersections at most $2$: equality in inclusion--exclusion forces three pairwise intersections of size $2$ and empty triple intersection, so $L(g)$ must be the symmetric difference $L(e) \triangle L(f)$. Since the two $F_1$ lists at a special vertex share at most $2$ colours and are therefore distinct, at most one of the two $F_1$ edges at a special vertex is bad.
+
+Orient each cycle of $F_1$ and select one \emph{chosen vertex} (nonspecial) on it as follows. If two consecutive vertices of the cycle are nonspecial, orient the cycle arbitrarily and take the second of those two vertices as the chosen vertex. Otherwise special and nonspecial vertices alternate along the cycle; pick any special vertex, orient the cycle so that its departure is not bad, and take its nonspecial successor as the chosen vertex. This works also on a $2$-cycle. Thus the chosen vertex of each $F_1$ cycle is nonspecial, and its arrival is never a bad departure from a special vertex.
+
+\paragraph{Changing the weights.}
+Modify only edges $g$ that are bad departures at special vertices. On each such edge replace $b_g(c)$ in~\eqref{eq:expansion} by
+\[
+ a_g(c) = b_g(c)(1 + t z_c)
+\]
+for a single new independent indeterminate $t$. Put $a_g = b_g$ on all other edges, extending weights by $0$ outside their lists. Changing the scalar weights of the determinant products preserves the criterion that a nonzero sum yields a proper list colouring. Against the vectors $1, z, z^2$ (where $z^i$ has entries $z_c^i$), a modified weight $a_g$ has moments $0, 0, t$ respectively by~\eqref{eq:moments}.
+
+Retain rows $1$ and $2$ as $1$ and $z$. At every vertex the four incident weight vectors are linearly independent at $t = 0$ by Lemmas~\ref{lem:local} and~\ref{lem:union-estimate} with all depths equal to $1$. A nonzero minor at $t = 0$ remains nonzero over the rational function field in $t$. Thus at each vertex we may choose row $4$ to have weight $1$ against row $1$ on the prescribed departure in $F_1$ and weight $0$ on the other three incidences.
+
+\paragraph{Row three.}
+At every nonspecial vertex retain $z^2$ for row $3$. Its weight against row $1$ vanishes on both $F_2$ edges and on the prescribed $F_1$ departure (none of which is modified). At the chosen vertex of each $F_1$ cycle, its arrival is not a bad departure from a special vertex and is therefore unmodified, so the weight of $z^2$ against row $1$ vanishes on the arrival as well.
+
+At a special vertex with $F_2$ edges $e, f$ and prescribed $F_1$ departure $g$, choose row $3$ annihilated by $b_e, b_f, a_g$ and taking value $1$ against the difference
+\[
+ z b_e - z b_f,
+\]
+with products taken entrywise. If $g$ is unmodified, then $|L(e) \cup L(f) \cup L(g)| \ge 7$, so depths $(2,2,1)$ on $(e,f,g)$ satisfy~\eqref{eq:union} (each pair has union at least $6$), and Lemma~\ref{lem:local} allows this choice. If $g$ is modified, the four vectors $b_e, b_f, a_g$ and $z b_e - z b_f$ still permit this choice: $z b_e - z b_f$ evaluates to $1 - 1 = 0$ on $z^2$, as do $b_e$ and $b_f$, whereas $a_g$ evaluates to $t \ne 0$ on $z^2$. Hence any linear dependence expressing $z b_e - z b_f$ in the span of $b_e, b_f, a_g$ must have coefficient $0$ on $a_g$. However, $b_e, z b_e, b_f, z b_f$ are linearly independent, as is seen by restricting to the at least two exclusive colours of $L(e) \setminus L(f)$ and the at least two exclusive colours of $L(f) \setminus L(e)$. Thus $z b_e - z b_f$ lies outside $\operatorname{span}(b_e, b_f, a_g)$, confirming the desired choice of row $3$ in this case too.
+
+\paragraph{The signed sum.}
+Row $1$ cannot meet another copy of itself or occur on $F_2$. Counting forces one copy of row $1$ per edge of $F_1$, orienting each cycle of $F_1$ toward row $1$. At the chosen vertex of each $F_1$ cycle, the reverse departure has weight $0$ against row $1$ for every possible partner (row $4$ gives $0$, row $3$ is $z^2$ and the edge is unmodified so gives $0$, and row $2$ gives $0$). Hence the prescribed orientation of $F_1$ is forced, and every departure of $F_1$ must use row $4$ with weight $1$; we never need a test on row $3$ against row $1$ on other reverse departures.
+
+Only rows $2$ and $3$ remain on $F_2$. Two copies of row $2$ cannot meet on $F_2$ by~\eqref{eq:moments}, so each edge of $F_2$ carries one copy of row $2$ and one copy of row $3$, orienting each cycle of $F_2$. Reversing a cycle $C$ of $F_2$ swaps rows $2$ and $3$ at each vertex of $C$, multiplying the sign by $(-1)^{|C|}$. On an even cycle of $F_2$, all vertices are nonspecial and all edge weights are $1$, so the two orientations add with the same sign to contribute $\pm 2$. On an odd cycle of $F_2$, every vertex other than its unique special vertex contributes weight $1$, while at the special vertex the two orientations have weights differing by $1$ and opposite signs (since $(-1)^{|C|} = -1$), so their signed sum is $\pm 1$. Because relative signs multiply across vertex-disjoint cycles, the final sum is a signed power of two, $\pm 2^{m_{\mathrm{even}}}$, where $m_{\mathrm{even}}$ is the number of even cycles in $F_2$. In particular it is nonzero, completing the proof for $k = 4$.
+
+\section{Directed stages and rank-one pairing for odd degrees}\label{sec:odd-framework}
+
+It remains to prove Part~(1) of Theorem~\ref{thm:main} for odd $k = 2h + 1 \ge 5$, assuming only maximum degree at most $k$ (without assuming an ordinary proper $k$-edge colouring or a covering matching). Work in the $k$-regular multigraph from Section~\ref{sec:intro}, keeping the determinant expansion~\eqref{eq:expansion} and Lemma~\ref{lem:local}.
+
+\subsection{A sufficient arrangement and rank-one pairing}
+
+Assign directions and integer stages $1,\dots,h$ to a subset of the edges (one stage per directed edge) so that every vertex has \emph{indegree exactly $1$} in each stage $1,\dots,h$. Call the remaining (undirected) edges \emph{extra}. On each directed cycle of each stage $i \in \{1,\dots,h\}$, mark at least one vertex, separately for each stage. Give every extra incidence depth $h+1$ and every directed edge of stage $i$ depth $i$ at both ends; at the arriving end of a stage-$i$ edge we may decrease its local depth by $1$ unless that vertex is marked for that stage-$i$ cycle. (In applications we mark only cycle vertices.)
+
+Use $h$ low rows, row $i$ equal to $z^{i-1}$ for $1 \le i \le h$. The other $h+1$ rows are \emph{high}. At each vertex biject the $h+1$ high rows with the departures and extra incidences at that vertex. Assume the local union condition~\eqref{eq:union} holds at every vertex. Prescribe every form $B_{e,i}$ within the local depths to be $0$ on each high row except for one unit value on that row's designated incidence: for a departure of stage $i$ set the unit value at index $i$, and for an extra incidence set it at index $h+1$.
+
+We claim that this arrangement produces a unique nonzero term in~\eqref{eq:expansion} (of weight $1$ before signs). No two lows can meet by~\eqref{eq:moments}. By successive row forcing, suppose stages $1,\dots,i-1$ have already been forced. Low $i$ cannot occur on any stage-$j$ edge with $j > i$ or on any extra edge, because all such incidences have depth at least $i$ and every high row evaluates to $0$ there at index $i$. There are as many copies of low $i$ as edges in stage $i$ (one per vertex), forcing one copy of low $i$ on each edge of stage $i$. Orienting each edge of stage $i$ toward its low-$i$ end gives indegree $1$ everywhere; hence each connected component of stage $i$ consists of a single directed cycle with attached trees pointing away from it. Successively removing leaves forces the orientation of every tree edge, and the cycle cannot reverse because at its marked vertex the originally arriving incidence has depth $i$ and evaluates to $0$ for every high row against low $i$. Thus the prescribed orientation of stage $i$ and then its individual designated high rows are forced, even if several departures at a vertex share stage $i$.
+
+Now consider any extra edge $e = uv$. Every remaining high row at either endpoint $u$ or $v$ has its first $h$ forms $B_{e,1},\dots,B_{e,h}$ equal to $0$. Restricted to the $k = 2h+1$ colours of $L(e)$, this kernel has dimension $h+1$ by the Vandermonde determinant and the nonvanishing of $b_e(c)$ on $L(e)$; by Lagrange interpolation, it consists precisely of evaluations on $L(e)$ of polynomials of degree at most $h$. For any two polynomials $P, Q$ of degree at most $h$, writing $[X^h]P$ for the coefficient of $X^h$ in $P$ and identifying $P, Q$ with their evaluation vectors on $L(e)$, their product $PQ$ has degree at most $2h$, so by~\eqref{eq:moments} the bilinear edge factor splits as
+\[
+ \sum_{c \in L(e)} b_e(c) P(z_c) Q(z_c) = [X^h]P \cdot [X^h]Q = B_{e,h+1}(P)\, B_{e,h+1}(Q).
+\]
+This \emph{rank-one pairing} implies that the factor on $e$ is nonzero if and only if both endpoint high rows are the ones designated for $e$ (which have $B_{e,h+1} = 1$, while all other high rows have $B_{e,h+1} = 0$). Thus every extra edge forces both of its designated high rows as well, leaving a single contributing term of weight $1$ before signs.
+
+At $k = 5$ (Section~\ref{sec:five}), we will allow certain stage-$2$ cycles to remain unmarked and sum explicitly over their two orientations.
+
+\section{Odd degrees at least eleven}\label{sec:largeodd}
+
+Suppose $k = 2h + 1 \ge 11$ and work in the $k$-regular graph. We construct stages and local depths meeting~\eqref{eq:union} without choosing a matching in the graph.
+
+\paragraph{Ordering the arrivals.}
+Since $k$ is odd, the number of vertices is even. Add an arbitrary perfect matching of new edges on the vertex set (allowing parallel edges). Decompose the resulting $(2h+2)$-regular multigraph into $h+1$ directed cycle factors via Euler tours, vertex splitting, and Hall's theorem~\cite{Hall}. Order these factors arbitrarily from $1$ to $h+1$ and delete the added matching.
+
+At each vertex, number its remaining incoming edges consecutively from $1$ ($1,\dots,h$ or $1,\dots,h+1$) in the order of their original factors. Assign each remaining edge the number it receives at its head. Edges numbered $1,\dots,h$ form the ordinary stages $1,\dots,h$, and edges numbered $h+1$, when present, are extra. Thus every ordinary stage has indegree $1$ at every vertex. At both ends of every edge start with local depth $D(e)$ equal to its number (including $h+1$ on extra edges).
+
+For $k \ge 13$ keep these depths unmodified (so every vertex on every cycle is marked). For $k = 11$, choose distinct marked vertices for all directed cycles of stages $2$ and $3$ together; this is possible by Hall's theorem~\cite{Hall} since any $s$ cycles use at least $2s$ vertex incidences and each vertex belongs to at most two such cycles. Do the same separately for stages $4$ and $5$. At each vertex, in each pair $\{2,3\}$ and $\{4,5\}$ choose one stage in which the vertex is not marked, and decrease the depth of its arriving edge in that stage by $1$ at that vertex only (stage-$1$ arrivals remain unreduced). Every directed cycle retains an unreduced marked arrival.
+
+\paragraph{Depths and list unions.}
+For $j$ lists at one vertex write $u$ for the size of their union and $D_1 \ge \dots \ge D_j$ for their depths in decreasing order. We need $u \ge k + \sum_{i=2}^j D_i$. Before any decreases, the full sequence of $k$ depths in decreasing order is bounded termwise by two copies of each integer from $1$ to $h+1$ with one copy of $1$ removed, because each edge's number is at most its original factor index and one incidence of the added matching was removed. Thus
+\[
+ D_i \le \left\lfloor \frac{k + 3 - i}{2} \right\rfloor.
+\]
+For $1 \le j \le 5$, inclusion--exclusion and $k - j \ge h + 1$ give
+\[
+ u \ge jk - j(j-1) \ge k + (j-1)(h+1).
+\]
+For $j \ge 6$ we use the multiplicity bound $u \ge j(2k + 1 - j)/3$ from~\eqref{eq:mult-bound}.
+
+For $k \ge 13$, rounding down in the bound on $D_i$ saves $1/2$ at least $(j-2)/2$ times among $2 \le i \le j$, so
+\[
+ \sum_{i=2}^j D_i \le \frac{(j-1)(2k+3-j) + 1}{4}.
+\]
+Consequently,
+\[
+ u - k - \sum_{i=2}^j D_i + 1
+ \ge \frac{(2j - 6)k - j^2 - 8j + 18}{12} > 0,
+\]
+because the numerator is concave in $j$ with values $6k - 66 > 0$ at $j = 6$ and $k^2 - 14k + 18 > 0$ at $j = k$ (for $k \ge 13$). Integrality gives~\eqref{eq:union}.
+
+For $k = 11$, the full depth sequence before the two decreases is bounded termwise by
+\[
+ (6,6,5,5,4,4,3,3,2,2,1).
+\]
+Decreasing the same two values in both the actual sequence and the upper sequence and reordering preserves the termwise bound, as seen by counting entries above every threshold. We now bound the sums of the largest $j$ entries (the four resulting upper sequences need not be comparable term by term). In a pair $(t, t+1)$, decreasing $t$ gives $(t-1, t+1)$, whereas decreasing $t+1$ gives $(t, t)$; the first choice has at least as large a sum of its largest $r$ entries for every $r \in \{0,1,2\}$. This dominance of partial sums is preserved on adjoining common entries (maximize over the number $r$ chosen from the pair). Applying this to $t = 2$ and $t = 4$ in the upper sequence shows that all prefix sums of all four upper sequences are simultaneously bounded above by those of
+\[
+ (6,6,5,5,4,3,3,3,2,1,1).
+\]
+Moreover, all four possible upper sequences after the two decreases retain $6$ as their first entry, so the same prefix-sum comparison holds after omitting the first entry. Since the actual depth sequence with its largest entry omitted is bounded termwise by the corresponding upper sequence with its first entry ($6$) omitted, we obtain:
+\[
+\begin{array}{c|rrrrrr}
+ j & 6 & 7 & 8 & 9 & 10 & 11 \\ \hline
+ \text{Required at most} & 34 & 37 & 40 & 42 & 43 & 44 \\
+ \lceil j(23-j)/3 \rceil & 34 & 38 & 40 & 42 & 44 & 44
+\end{array}
+\]
+This verifies~\eqref{eq:union} for every subfamily at $k = 11$, proving Theorem~\ref{thm:main}(1) for all odd $k \ge 11$.
+
+\section{Choosing the extra edges at five, seven, and nine}\label{sec:smallodd}
+
+Write $k = 2h + 1$ with $k \in \{5,7,9\}$. In the $k$-regular multigraph $G$ we construct a set of extra edges of maximum degree $2$ whose degree-$2$ vertices lie in distinct components of a Tutte vertex deletion.
+
+\subsection{Choosing the exposed vertices}
+
+For any graph $J$, let $o(J)$ denote the number of connected components of $J$ having an odd number of vertices. Choose an inclusion-maximal vertex set $S \subseteq V(G)$ maximizing $o(G - S) - |S|$. Every connected component of $G - S$ is odd, since moving one vertex of an even component into $S$ would create at least one odd component without decreasing the objective. Furthermore, each component $K$ of $G - S$ is \emph{factor-critical}: $K - q$ admits a perfect matching for every vertex $q \in V(K)$. Otherwise, applying Tutte's perfect matching theorem~\cite[Theorem~IV]{Tutte} to the underlying simple graph of $K - q$ (which has the same connected components after any vertex deletion and the same matching coverage possibilities as $K - q$), some subset $Y \subseteq V(K - q)$ leaves at least $|Y| + 2$ odd components in $K - q - Y$ by parity; adding $Y \cup \{q\}$ to $S$ would not decrease $o(G - S) - |S|$, contradicting the maximality of $S$.
+
+Consider the bipartite graph of adjacencies between $S$ and the components of $G - S$. Hall's condition~\cite{Hall} holds on $S$, because restoring any subset $A \subseteq S$ to $G - S$ reduces $o(G - S)$ by at most the number of components adjacent to $A$ (otherwise $S \setminus A$ would achieve a strictly larger value of $o - |\cdot|$). In the reverse direction, we can simultaneously match all components of $G - S$ that send at least $k$ edges (counting all parallel copies) to $S$: for any subfamily of such components, counting edges between them and their neighbours in $S$ verifies Hall's condition since every vertex of $S$ has degree $k$. Augmenting this matching using alternating paths in its symmetric difference with a matching covering $S$ yields a matching in the bipartite graph that covers $S$ while keeping every previously covered component covered.
+
+Select one connecting edge in $G$ for each matched pair, and complete a matching inside each matched component by deleting its matched endpoint and taking a perfect matching of the rest. Every unmatched component $K$ of $G - S$ has at least $3$ vertices (a singleton would send $k$ edges to $S$ and hence be matched), and its edge cut to $S$ has size at most $k - 2$ by parity (counting all parallel edges in the cut).
+
+For $k = 9$, expose in each unmatched component $K$ a vertex $q$ incident with at most $2$ cut edges (possible since $|V(K)| \ge 3$ and the cut size is at most $7$). For $k \in \{5,7\}$, choose instead a vertex $x \in V(K)$ incident with at most $1$ cut edge (possible since $|V(K)| \ge 3$ and the cut size is at most $5$), fix an internal edge $xq$ inside $K$, and expose $q$. Take a perfect matching of $K - q$ in each unmatched component. Write $P$ for the resulting matching in $G$.
+
+\subsection{Orientation and ordinary stages}
+
+In $G - P$, add auxiliary edges pairing the exposed vertices arbitrarily (their number is even since $|V(G)|$ is even). Every vertex now has even degree. Pair the incident edges at each vertex as follows: for $k \in \{5,7\}$, pair the auxiliary edge at each exposed $q$ with $xq$, and at $x$ pair $xq$ with its cut edge if one remains (these requirements lie at distinct vertices); complete all remaining local pairings arbitrarily, orient the resulting circuits consistently, and discard the auxiliary edges.
+
+Every vertex covered by $P$ now has $h$ arrivals and $h$ departures. Each exposed vertex $q$ has $h$ or $h+1$ arrivals. Whenever $q$ has $h+1$ arrivals, set aside one incoming edge at $q$ from within its own component $K$: at $k = 9$ this is possible because $q$ has at most $2$ cut edges and $h+1 = 5$ arrivals; at $k \in \{5,7\}$ use $xq$, since the auxiliary edge left $q$ and was paired with $xq$. In the latter case, any remaining cut edge at $x$ must enter $x$ (as it was paired with $xq$), so all other departures from $x$ stay inside $K$.
+
+Define the \emph{extra edges} to be the edges of $P$ together with the edges set aside. Let $T$ be the set of vertices incident with two extra edges. These are precisely the tails of the edges set aside (since each such tail is matched by $P$), so they lie in distinct components of $G - S$; in particular, $T$ is an independent set in $G$, and for $k \in \{5,7\}$ every ordinary departure from a vertex of $T$ stays within its component of $G - S$.
+
+Every vertex now has exactly $h$ ordinary arrivals, and a vertex with $r \in \{0,1,2\}$ extra incidences has $h + 1 - r$ ordinary departures. Form the bipartite multigraph of ordinary edges from tail copies to head copies, splitting each tail of degree $h+1$ (i.e., $r = 0$) into two copies of degrees $h$ and $1$. Completing this bipartite multigraph of maximum degree $h$ to an $h$-regular bipartite multigraph and extracting $h$ perfect matchings by Hall's theorem~\cite{Hall} gives a proper colouring of the ordinary edges by stages $1,\dots,h$. Thus every head has one arrival in each stage $1,\dots,h$, and every vertex of $T$ has distinct departure stages. The split tails are precisely the exposed vertices where no edge was set aside, lying in components of $G - S$ that contain no vertex of $T$.
+
+\section{Nine colours, donor redistribution, and seven colours}\label{sec:nine-seven}
+
+\subsection{Nine colours}\label{sec:nine}
+
+For $k = 9$ ($h = 4$), take the stages constructed in Section~\ref{sec:smallodd} and start with local integer depths $D(e)$ equal to the stage number on ordinary edges and $5$ on extra edges. At each vertex of $T$, decrease every arriving ordinary depth by $1$ at that vertex only. Every directed cycle still has an unreduced arrival because $T$ is an independent set. In decreasing order, the local depths at a vertex with $r$ extra incidences are bounded termwise by
+\[
+\begin{array}{c|c}
+ r & \text{Upper bound} \\ \hline
+ 0 & (4,4,4,3,3,2,2,1,1) \\
+ 1 & (5,4,4,3,3,2,2,1,1) \\
+ 2 & (5,5,4,3,3,2,2,1,0).
+\end{array}
+\]
+Indeed, a split tail ($r = 0$) contributes one arbitrary departure alongside the four distinct stages, and at $r = 2$ there are three distinct departures and reduced arriving depths $0,1,2,3$.
+
+For any subfamily of $j$ positive-depth lists, use the common upper bound $(5,5,4,3,3,2,2,1,1)$. Comparing $9 + \sum_{i=2}^j D_i$ against $9j - j(j-1)$ (inclusion--exclusion) for $j \le 5$ and $\lceil j(19-j)/3 \rceil$ from~\eqref{eq:mult-bound} for $j \ge 6$ yields:
+\[
+\begin{array}{c|rrrrrrrrr}
+ j & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\ \hline
+ \text{Required at most} & 9 & 14 & 18 & 21 & 24 & 26 & 28 & 29 & 30 \\
+ \text{Union at least} & 9 & 16 & 21 & 24 & 25 & 26 & 28 & 30 & 30
+\end{array}
+\]
+Thus~\eqref{eq:union} holds at every vertex, proving Theorem~\ref{thm:main}(1) for $k = 9$.
+
+\subsection{Redistributing two stages at five and seven}\label{sec:donors}
+
+Now take $k \in \{5,7\}$ ($h \in \{2,3\}$). We require every vertex in $T$ to send a stage-$1$ departure. We achieve this by modifying only stages $1$ and $2$, permitting a repeated departure stage ($2,2$) at certain vertices called \emph{donors}, while guaranteeing that no directed cycle of stage $2$ consists solely of donors.
+
+In the split bipartite graph of Section~\ref{sec:smallodd}, restrict to edges of stages $1$ and $2$. Every head has degree $2$, so the components with edges are even cycles and paths between degree-$1$ tails. Any tail in $T$ that is internal on such a path or lies on a cycle already sends one edge of each of stages $1$ and $2$. Leave all cycles and all paths without endpoints in $T$ unchanged. On a path with exactly one endpoint in $T$, alternate stages $1$ and $2$ starting with stage $1$ at that endpoint.
+
+On a path with both endpoints in $T$, the head adjacent to each endpoint lies in that endpoint's component of $G - S$ (since all ordinary departures from $T$ stay inside their component of $G - S$), so these two heads are distinct. Hence the path contains at least one internal tail. As \emph{donor} for the path, choose the first internal tail seen from one of its two endpoints (if there is only one internal tail, the choice is forced). Alternate stages along the path from both ends starting with stage $1$ until reaching the donor, where both incident edges receive stage $2$. Every head still sees both stages $1$ and $2$, and internal tails other than the donor keep their sets of stages.
+
+\paragraph{Choosing the donors.}
+Consider all candidate donors across all $T$-to-$T$ paths before making choices. They are distinct as original vertices, because at most one copy of any split tail can be internal (the degree-$1$ copy cannot be internal). A candidate next to the first head reached from $x \in T$ belongs either to $S$ or to the same component of $G - S$ as $x$; in particular, no candidate lies in $T$ or has a split tail (which lies in a component with no vertex of $T$). Moreover, no other candidate can lie in $x$'s component of $G - S$, since that component contains only one vertex of $T$ and $x$ is an endpoint of only this single path.
+
+If chosen as donor, this candidate sends one stage-$2$ edge to that first head, which cannot be a different candidate by the preceding paragraph (and loops are absent). For a forced donor this accounts for both of its stage-$2$ departures. For every non-forced candidate, draw an arrow to the head of its other prospective stage-$2$ departure if that head is also a candidate.
+
+These arrows have outdegree at most $1$, so their directed cycles are vertex-disjoint. A cycle containing both candidates of the same path cannot be chosen in full. For the remaining arrow cycles, choose distinct paths meeting them by Hall's theorem~\cite{Hall}: any $s$ cycles contain at least $2s$ candidates and each path supplies at most $2$. On each assigned path, choose the candidate outside its assigned cycle; complete all remaining choices arbitrarily. Then no directed cycle of stage $2$ consists solely of donors, as such a cycle would be an arrow cycle chosen in full.
+
+After reuniting split copies: a donor has $1$ extra incidence and sends stages $(2,2)$ at $k=5$ or $(2,2,3)$ at $k=7$; a vertex of $T$ sends just stage $1$ at $k=5$ and either $(1,2)$ or $(1,3)$ at $k=7$; every other vertex with $1$ extra incidence sends each ordinary stage once; and every vertex with $0$ extra incidences sends each ordinary stage once plus one additional departure of some stage.
+
+\subsection{Seven colours}\label{sec:seven}
+
+For $k = 7$ ($h = 3$), start with local depth $4$ on extra edges and the stage number at both ends of every ordinary edge, then make the following local decreases by $1$ on arriving incidences:
+\begin{itemize}[leftmargin=1.5em]
+\item at each donor, decrease the stage-$2$ arrival;
+\item at each vertex of $T$, decrease the stage-$3$ arrival, and if it sends $(1,3)$, decrease also the stage-$2$ arrival.
+\end{itemize}
+Every directed cycle retains an unreduced arrival: no stage-$2$ cycle consists solely of donors (and a vertex of $T$ sending $(1,3)$ sends no stage-$2$ edge, so lies on no stage-$2$ cycle), and no stage-$3$ cycle lies inside the independent set $T$.
+
+In decreasing order, a donor has depths $(4,3,3,2,2,1,1)$, while a vertex of $T$ has depths $(4,4,2,2,2,1,1)$ or $(4,4,3,2,1,1,1)$ according as it sends $(1,2)$ or $(1,3)$. Every other vertex's depth sequence is bounded termwise by that of a donor. Taking the maximum required union size over these patterns and comparing against $7j - j(j-1)$ for $j \le 4$ and $\lceil j(15-j)/3 \rceil$ from~\eqref{eq:mult-bound} for $j \ge 5$ gives:
+\[
+\begin{array}{c|rrrrrrr}
+ j & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline
+ \text{Required at most} & 7 & 11 & 14 & 16 & 17 & 18 & 19 \\
+ \text{Union at least} & 7 & 12 & 15 & 16 & 17 & 18 & 19
+\end{array}
+\]
+This verifies~\eqref{eq:union} at every vertex and proves Theorem~\ref{thm:main}(1) for $k = 7$.
+
+\section{Five colours without a covering matching}\label{sec:five}
+
+Finally, let $k = 5$ ($h = 2$) and use the stages of Section~\ref{sec:donors}. Denote the two directed stages by $E_1, E_2$ and the set of extra edges by $R_0$. The low rows are $1$ and $z$. On each edge $U \in E_1$, replace the ordinary weight $b_U$ in~\eqref{eq:expansion} by
+\[
+ a_U = b_U(\alpha_U + \beta_U z + \gamma_U z^2)
+\]
+(entrywise product), where all triples $(\alpha_U, \beta_U, \gamma_U)$ are new independent indeterminates, one triple per edge $U \in E_1$, shared between its two endpoints. Retain the ordinary weights $b_e$ on $E_2$ and $R_0$. Every modified weight $a_U$ still annihilates $1$ and $z$ by~\eqref{eq:moments}, though it need not annihilate $z^2$. Our argument forces low $1$ on all of $E_1$ before considering low $2$.
+
+\subsection{Local tests and the choice of marks}
+
+Before decreases, the local depths are $1$ on $E_1$, $2$ on $E_2$, and $3$ on $R_0$; at depth $1$ on $U \in E_1$, the single linear form is now $a_U$. Any collection of linear forms that is independent for ordinary weights stays independent for the modified weights by specializing $(\alpha_U, \beta_U, \gamma_U) = (1,0,0)$.
+
+Call a vertex \emph{ordinary} if it has $1$ extra incidence and one departure in each stage. Its unreduced depths in decreasing order are $(3,2,2,1,1)$. Call an ordinary vertex \emph{tight} if the union of its five incident lists has size $10$. At a tight vertex, every two lists meet in exactly $2$ colours and every colour appears in $2$ or $3$ lists (equality holds throughout~\eqref{eq:mult-bound}).
+
+By inclusion--exclusion for $j \le 3$ and~\eqref{eq:mult-bound} for $j = 4, 5$, the union of $j = 1,\dots,5$ lists has size at least $5, 8, 9, 10, 10$ respectively. We impose the following local rules on which arrivals may keep full depth (a mark requires full depth at that arrival):
+\begin{itemize}[leftmargin=1.5em]
+\item At vertices of $T$ and at donors, decrease both arriving depths by $1$, giving patterns $(3,3,1,1,0)$ and $(3,2,2,1,0)$ respectively; neither type takes a mark.
+\item At ordinary vertices, keep both arrivals full except that a tight vertex must decrease at least one arriving depth by $1$ (so a tight vertex can take one mark; every non-tight ordinary vertex has list union at least $11$).
+\item At vertices with $0$ extra incidences, keep both arrivals full; their patterns are $(2,2,1,1,1)$ and $(2,2,2,1,1)$.
+\end{itemize}
+All these patterns satisfy~\eqref{eq:union} by the stated union bounds except possibly $(2,2,2,1,1)$, where $5 + 2 + 2 + 1 + 1 = 11 > 10$. For $(2,2,2,1,1)$, the six forms on the three depth-$2$ edges together with one unmodified depth-$1$ weight $b_U$ are independent by depths $(2,2,2,1)$ (requiring union at least $10$). All seven of those forms annihilate $z^2$. Specializing the other depth-$1$ edge's modified weight $a_{U'}$ to $z^2 b_{U'}$ evaluates to $1$ on $z^2$ by~\eqref{eq:moments}, proving linear independence of all eight forms over our rational function field. Hence all indicated local prescriptions are available.
+
+Every directed cycle in $E_1$ or $E_2$ contains at least one eligible vertex: an $E_1$-cycle has no donor (donors send no $E_1$-edge) and cannot lie in $T$, while an $E_2$-cycle has no vertex of $T$ and cannot consist solely of donors. Form an auxiliary multigraph whose nodes are the directed cycles of $E_1$ and $E_2$: each tight vertex shared by two cycles gives an edge joining their nodes, each tight vertex on just one cycle gives a free choice at that node, and each vertex permitting both marks gives a free choice at each of its cycle nodes.
+
+We assign marks to cycle nodes, using each auxiliary edge at most once (at one of its endpoints). A component with a free choice uses it at a root and assigns all other nodes their parent edges in a spanning tree. A component containing a cycle (including a $2$-cycle) uses the cycle edges cyclically and proceeds outward on a spanning forest. Every remaining component is a tree without free choices, and has at least two nodes by eligibility. Choose one $E_2$-cycle node as root, leave that root unmarked, and assign every other node its parent edge. This marks every $E_1$-cycle.
+
+On any unmarked $E_2$-cycle $C$, every vertex is either a donor or a tight vertex shared with an $E_1$-cycle, and at least one vertex is tight. Each tight vertex on $C$ is marked on its $E_1$-cycle, and no two tight vertices on $C$ lie on the same $E_1$-cycle because the auxiliary tree has no parallel edges.
+
+\subsection{Summing the high rows}
+
+At each tight vertex retain full depth at its marked arrival (if any) and decrease all other arriving depths by $1$; apply the remaining rules above. Assign the three high rows at each vertex to its departures and extra incidences, and use linear independence to prescribe their designated unit values and zeros within the local depths (using the modified weights $a_U$ on $E_1$). Solve for the rows by local linear algebra at each vertex, so only parameters entering the forms at that vertex appear in its rows.
+
+In any nonzero term of~\eqref{eq:expansion}, low $1$ cannot occur on $E_2$ or $R_0$ and cannot meet either low row. Hence all of $E_1$ is forced, including its prescribed orientation (since every $E_1$-cycle is marked). Low $2$ cannot occur on $R_0$ or meet itself on $E_2$, so it occupies the arrivals of some orientation of $E_2$ of indegree $1$. Every marked $E_2$-cycle keeps its prescribed orientation, so the only possible deviations are reversals of unmarked $E_2$-cycles. On every extra edge, every high row still annihilates the first two moments $b_e, z b_e$, so the rank-one pairing still splits each extra-edge factor into the product of the two third forms $B_{e,3}$.
+
+Fix any allowed orientation of $E_2$. At each vertex, the placements of both low rows are now fixed. Summing over the $3! = 6$ assignments of the three high rows at each vertex gives, up to a fixed ordering sign, the determinant of the three linear forms at the high incidences evaluated on those three high rows: $a_U$ on an $E_1$-departure $U$, $z b_P$ on an $E_2$-departure $P$, and $z^2 b_R$ on an extra incidence $R$. For the reference orientation, every local determinant is $\pm 1$ by prescription.
+
+Using the reference ordering and placing a reversed $E_2$-departure in the slot of the original one exchanges low $2$ with that slot at every vertex of a reversed unmarked cycle $C$, contributing $(-1)^{|C|}$. Because the unmarked cycles are vertex-disjoint, relative to the reference term the entire expansion~\eqref{eq:expansion} factors into one expression per unmarked cycle $C$:
+\[
+ 1 + (-1)^{|C|} \prod_{v \in C} \rho_v,
+\]
+where $\rho_v$ is the ratio of the reversed to the original local high determinant at $v$.
+
+\subsection{The two local determinants}
+
+Fix a tight vertex $v$ on an unmarked cycle $C$. Write $U, V$ for its $E_1$-departure and $E_1$-arrival, $P, Q$ for its $E_2$-departure and $E_2$-arrival, and $R$ for its extra edge (identifying edges with their $5$-element lists when discussing sets). The three high rows at $v$ vanish on the five functionals
+\[
+ b_R,\quad z b_R,\quad b_P,\quad b_Q,\quad a_V.
+\]
+The three functionals completing these five to eight for the reference orientation are $z^2 b_R, a_U, z b_P$; for the reversed orientation, replace $z b_P$ by $z b_Q$. All lie in the $8$-dimensional space $W$ of linear functionals on the $10$-colour local union that annihilate $1$ and $z$. The eight reference functionals are linearly independent by the local depth test, so the three high rows define a basis of the common kernel of the five constraints modulo $\operatorname{span}(1, z)$. Extending those five constraints to a basis of $W$ shows that $\rho_v$ equals the ratio of the two $8 \times 8$ determinants in $W$ (with the same row order).
+
+Work first over the base field $\mathbb{Q}(\{z_c\})$. Restriction to the $5$ colours outside $R$ maps $W$ surjectively onto $\mathbb{Q}(\{z_c\})^5$, because two colours inside $R$ suffice to satisfy the two annihilations of $1$ and $z$; its kernel has basis $b_R, z b_R, z^2 b_R$. In the resulting $5$-space, quotient further by the images of $b_P$ and $b_Q$, whose supports outside $R$ are distinct $3$-sets (since $|P \cap Q| = 2$ and each meets $R$ in $2$ colours). In the resulting $3$-dimensional quotient space $Z$, the images $p, q$ of $z b_P, z b_Q$ are linearly independent by~\eqref{eq:union} for depths $(3,2,2)$ on $(R, P, Q)$.
+
+As the parameter triples $(\alpha_U,\beta_U,\gamma_U)$ and $(\alpha_V,\beta_V,\gamma_V)$ vary, $a_U$ and $a_V$ range independently over the $3$-dimensional subspaces of $W$ supported on $U$ and $V$ respectively. Each restricts onto its entire $3$-element coordinate set outside $R$, since exactly two colours inside $R$ are available to solve the two annihilations. Its image in $Z$ has dimension at least $2$: the coordinate triple outside $R$ cannot contain even the image of $b_P$ (nor that of $b_Q$) before the last quotient, since any two of the lists share at most $2$ colours. Together the two images span $Z$: indeed, $(U \cup V) \setminus R$ covers at least $4$ of the $5$ coordinates outside $R$, and any missing coordinate belongs to $P$ or $Q$ (as every colour at a tight vertex appears in $2$ or $3$ lists).
+
+For two subspaces of a $3$-space $Z$ each of dimension at least $2$ that together span $Z$, the wedge products $x \wedge y$ (with $x$ in the first subspace and $y$ in the second) span $\bigwedge^2 Z$: for two distinct planes, take a basis consisting of a vector on their common line and one additional vector in each plane; if either subspace is all of $Z$, take two basis vectors in the other. Because $p, q \in Z$ are linearly independent, $\det(x, y, p)$ and $\det(x, y, q)$ are linearly independent polynomials in the coefficient triples producing $x$ and $y$. Up to a common nonzero factor and fixed row ordering, these are the two $8 \times 8$ determinants after taking the quotients, with $x, y$ the images of $a_U, a_V$. Hence their ratio $\rho_v$ is nonconstant in the parameter triples of $U$ and $V$.
+
+Finally, both $U$ and $V$ lie on the $E_1$-cycle through $v$. No other tight vertex on $C$ lies on this $E_1$-cycle, and a donor has no $E_1$-departure and depth $0$ on its $E_1$-arrival, so its local high rows do not involve any $E_1$-edge parameters. Therefore no other factor $\rho_w$ ($w \in C \setminus \{v\}$) depends on the parameters of $U$ and $V$. If some $\rho_w$ vanishes identically, the cycle factor for $C$ is $1 \ne 0$; otherwise, $\prod_{w \in C} \rho_w$ is nonconstant in the parameters of $U$ and $V$, so $1 + (-1)^{|C|} \prod_{w \in C} \rho_w \ne 0$ in the common rational function field (even when parameters are shared between different unmarked cycles). Every cycle factor is nonzero, so the expansion~\eqref{eq:expansion} is nonzero. This completes the proof of Theorem~\ref{thm:main}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{bollobas1985}
+B.~Bollob\'as and A.~J.~Harris,
+\emph{List-colourings of graphs},
+Graphs Combin. \textbf{1} (1985), 115--127.
+
+\bibitem{Fleiner}
+T.~Fleiner,
+\emph{A note on restricted list edge-colourings},
+Combinatorica \textbf{38} (2018), 1265--1267.
+
+\bibitem{galvin1995}
+F.~Galvin,
+\emph{The list chromatic index of a bipartite multigraph},
+J. Combin. Theory Ser. B \textbf{63} (1995), 153--158.
+
+\bibitem{prior}
+D.~Goel,
+\emph{The List Edge Colouring Conjecture Holds for Distinct Incident 3-Lists},
+version~1 (2026), Part~I,
+\href{https://doi.org/10.5281/zenodo.25821409}{doi:10.5281/zenodo.25821409}
+
+\bibitem{Hall}
+P.~Hall,
+\emph{On representatives of subsets},
+J. London Math. Soc. \textbf{10} (1935), 26--30.
+
+\bibitem{kahn1996}
+J.~Kahn,
+\emph{Asymptotics of the list-chromatic index for multigraphs},
+Random Structures Algorithms \textbf{17} (2000), no.~2, 117--156.
+
+\bibitem{KL}
+H.~A.~Kierstead and B.~Lidick\'y,
+\emph{On choosability with separation of planar graphs with lists of different sizes},
+preprint (2013), Section~1,
+\href{https://kam.mff.cuni.cz/~bernard/pub/separation_indep.pdf}{online pdf}
+
+\bibitem{KTV}
+J.~Kratochv\'il, Zs.~Tuza, and M.~Voigt,
+\emph{Brooks-type theorems for choosability with separation},
+J. Graph Theory \textbf{27} (1998), 43--49.
+
+\bibitem{lovett}
+S.~Lovett,
+\emph{MDS matrices over small fields: A proof of the GM-MDS conjecture},
+in \emph{Proc. 59th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2018)}, 194--199;
+numbering from \href{https://arxiv.org/abs/1803.02523v2}{arXiv:1803.02523v2}
+
+\bibitem{Tutte}
+W.~T.~Tutte,
+\emph{The factorization of linear graphs},
+J. London Math. Soc. \textbf{22} (1947), 107--111.
+
+\end{thebibliography}
+
+\end{document}
